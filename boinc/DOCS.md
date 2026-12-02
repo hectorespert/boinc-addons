@@ -101,7 +101,7 @@ integrations that provide it — sensors for the tasks a machine is running and 
 and actions to start and stop computing — so you can show BOINC on a dashboard, keep history, or stop
 it from an automation when the house gets too warm.
 
-[BOINC](https://github.com/hectorespert/ha-boinc) is found by Home Assistant on its own. Install it
+[BOINC](https://github.com/hectorespert/ha-boinc), from version 0.3.0, is found by Home Assistant on its own. Install it
 through HACS as a custom repository, restart this app, and it appears under **Settings → Devices &
 services → Discovered**; confirm it and you are done. There is nothing to copy and no password to
 type: this app tells Home Assistant its address and password every time it starts, so changing the

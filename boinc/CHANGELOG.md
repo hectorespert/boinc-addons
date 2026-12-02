@@ -2,7 +2,7 @@
 
 ## 3.15.0
 
-Home Assistant can now find this app on its own: with the [BOINC](https://github.com/hectorespert/ha-boinc) integration installed, it appears under **Settings → Devices & services → Discovered**, with nothing to copy from the Info page. Home Assistant is always allowed to connect, so turning on `allow_remote_gui_rpc` or adding it to `remote_hosts` is no longer needed for it. Setting the GUI RPC password to empty switches both of these off
+Home Assistant can now find this app on its own: with the [BOINC](https://github.com/hectorespert/ha-boinc) integration 0.3.0 or later installed, it appears under **Settings → Devices & services → Discovered**, with nothing to copy from the Info page. Home Assistant is always allowed to connect, so turning on `allow_remote_gui_rpc` or adding it to `remote_hosts` is no longer needed for it. Setting the GUI RPC password to empty switches both of these off
 
 ## 3.14.0
 
