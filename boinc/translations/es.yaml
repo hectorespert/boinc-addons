@@ -7,7 +7,7 @@ configuration:
     description: "Contraseña para controlar este cliente BOINC de forma remota, por ejemplo desde boinctui. Configúrala si vas a conectarte de forma remota — consulta la documentación de la app para saber qué ocurre si la dejas vacía"
   remote_hosts:
     name: Hosts remotos
-    description: Lista de hosts remotos para permitir la conexión remota
+    description: "Otras máquinas a las que se permite conectarse de forma remota. Home Assistant siempre tiene permiso y no hace falta añadirlo"
   allow_remote_gui_rpc:
     name: Permitir GUI RPC remota
     description: Permitir todas las conexiones GUI RPC remotas (Anula los hosts remotos)

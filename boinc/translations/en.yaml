@@ -7,7 +7,7 @@ configuration:
     description: "Password to control this BOINC client remotely, e.g. from boinctui. Set one if you plan to connect remotely — see the app documentation for what leaving it empty does"
   remote_hosts:
     name: Remote hosts
-    description: List of remote hosts to allow remote connection
+    description: "Other machines allowed to connect remotely. Home Assistant itself is always allowed and does not need to be listed"
   allow_remote_gui_rpc:
     name: Allow remote GUI RPC
     description: Allow all remote GUI RPC connections (overrides remote hosts)

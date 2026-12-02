@@ -96,33 +96,30 @@ stop it.
 ### Sensors and automations (Advanced)
 
 This app computes, but it creates no sensors: BOINC's state is something you look at, not something
-you can put on a dashboard or use in an automation. If you want that, there is a third-party
-integration that provides it, and it is designed to work alongside this app:
-[BOINC for Home Assistant](https://github.com/SpuelMett/Boinc-Home-Assistant-Integration).
+you can put on a dashboard or use in an automation. If you want that, there are third-party
+integrations that provide it — sensors for the tasks a machine is running and how far along they are,
+and actions to start and stop computing — so you can show BOINC on a dashboard, keep history, or stop
+it from an automation when the house gets too warm.
 
-It adds sensors for the tasks a machine is running and how far along they are, and actions to start
-and stop computing — so you can show BOINC on a dashboard, keep history, or stop it from an
-automation when the house gets too warm.
+[BOINC](https://github.com/hectorespert/ha-boinc) is found by Home Assistant on its own. Install it
+through HACS as a custom repository, restart this app, and it appears under **Settings → Devices &
+services → Discovered**; confirm it and you are done. There is nothing to copy and no password to
+type: this app tells Home Assistant its address and password every time it starts, so changing the
+**gui_rpc_password** later is picked up on the next restart.
 
-To use it with this app:
+[BOINC for Home Assistant](https://github.com/SpuelMett/Boinc-Home-Assistant-Integration) is set up
+by hand instead: set a **gui_rpc_password** in this app's configuration and restart it, then add the
+integration from **Settings → Devices & services**, using the hostname shown on this app's **Info**
+page as the address and the same password.
 
-1. In this app's configuration, set a **gui_rpc_password** and turn on **allow_remote_gui_rpc**, then
-   restart the app.
-2. Install the integration through HACS as a custom repository — it is not in the HACS catalogue, so
-   you have to add its address yourself. Its own page has the current instructions.
-3. Add it from **Settings → Devices & services**, using the hostname shown on this app's **Info**
-   page as the address, and the same password you just set.
-
-**allow_remote_gui_rpc lets any machine on your network try to connect**, so the password is the only
-thing protecting the client — do not leave it empty. If you would rather not open it that widely, you
-can list allowed machines in **remote_hosts** instead; when a connection is refused, this app's
-**Log** tab names the address that was turned away, which is the one to add.
+Either way, Home Assistant is always allowed to connect to this app, so you do not need
+**allow_remote_gui_rpc** or a **remote_hosts** entry for it — unless the GUI RPC password is set to
+empty, which turns that off. The password is what keeps anything else out.
 
 Publishing port 31416 is only needed for programs running outside Home Assistant, such as BOINC
 Manager on another computer. Home Assistant itself and the other apps reach this one without it.
 
-This integration is not part of this project and is maintained by someone else. It is optional —
-nothing here depends on it.
+Neither integration is part of this app, and both are optional — nothing here depends on them.
 
 ## Configuration
 
@@ -173,12 +170,14 @@ account key and what happens when you add or remove a project.
     Assistant gives you no way to see it, so set your own here instead
   - Set it to an explicit empty string (`gui_rpc_password: ""`) to use *no* password at all. Only
     do this while remote access is off, since it would let any host allowed by `remote_hosts` or
-    `allow_remote_gui_rpc` take full control of the client with no credential
+    `allow_remote_gui_rpc` take full control of the client with no credential. It also stops Home
+    Assistant from connecting, and from finding this app on its own
 
 - **remote_hosts** (optional)
   - List of remote hosts to allow remote connection
   - Specify IP addresses or hostnames (e.g., `192.168.1.100`, `myhost.local`)
-  - By default, no remote hosts are allowed
+  - Home Assistant itself is always allowed and does not need to be listed. Other than that, by
+    default no remote hosts are allowed
 
 - **allow_remote_gui_rpc** (optional, boolean)
   - Allow all remote GUI RPC connections (overrides `remote_hosts` setting)

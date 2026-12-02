@@ -79,7 +79,8 @@ only builds/releases an add-on when files inside its directory change (see CI se
 
 1. `folders.py` — creates the BOINC data directory tree (`slots`, `locale`, `projects`).
 2. `gui_rpc_auth.py` — writes `gui_rpc_auth.cfg` from the `gui_rpc_password` option.
-3. `remote_hosts.py` — writes `remote_hosts.cfg` from the `remote_hosts` option.
+3. `remote_hosts.py` — writes `remote_hosts.cfg` from the `remote_hosts` option, plus
+   `homeassistant` (HA Core) unless `gui_rpc_password` is explicitly empty.
 4. `global_prefs_override.py` — either symlinks a user-supplied `global_prefs_override.xml` from
    `/config`, or generates one from `start_hour`/`end_hour`/`max_ncpus`/`cpu_usage_limit` options
    (note: BOINC's own time format is `hours + minutes/100`, not decimal — see
@@ -92,7 +93,11 @@ only builds/releases an add-on when files inside its directory change (see CI se
 8. `boinccmd.py:configure_boinc_projects` — reconciles the desired account manager
    (`account_manager_url/username/password`) against the currently attached one via `boinccmd`,
    attaching/detaching/syncing as needed.
-9. If `--exit-immediately` is passed (used by CI smoke tests), the operator stops the BOINC client
+9. `discovery.py:announce_to_home_assistant` — posts `{"service": "boinc", "config": {host, port,
+   password}}` to Supervisor's `/discovery` on every start (Unix socket first, `SUPERVISOR_TOKEN`
+   over TCP as fallback), so the `boinc`-domain integration (`hectorespert/ha-boinc`) offers to set it
+   up. Outside Supervisor it is skipped; any failure is a warning, never a stop.
+10. If `--exit-immediately` is passed (used by CI smoke tests), the operator stops the BOINC client
    and exits right after startup instead of running forever.
 
 When `current_pid == 1`, the operator logs a warning: BOINC needs host-wide CPU visibility, so
