@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.15.0
+
+Home Assistant can now find this app on its own: with the [BOINC](https://github.com/hectorespert/ha-boinc) integration 0.3.0 or later installed, it appears under **Settings → Devices & services → Discovered**, with nothing to copy from the Info page. Home Assistant is always allowed to connect, so turning on `allow_remote_gui_rpc` or adding it to `remote_hosts` is no longer needed for it. Setting the GUI RPC password to empty switches both of these off
+
 ## 3.14.0
 
 Added `suspend_cpu_usage` to choose when BOINC steps aside for the rest of your machine. BOINC already paused whenever everything else used more than a quarter of the total CPU, and that threshold can now be raised, lowered, or set to 0 so it never pauses for this reason. Leaving it empty keeps the old behaviour

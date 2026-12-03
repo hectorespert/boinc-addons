@@ -10,6 +10,8 @@ import time
 import unittest
 from pathlib import Path
 
+from test_discovery import FakeSupervisor
+
 OPERATOR_DIR = Path(__file__).resolve().parent.parent
 MAIN_PY = OPERATOR_DIR / 'main.py'
 
@@ -106,7 +108,9 @@ class MainTestCase(unittest.TestCase):
         self.signal_file = base / 'boinc-signal'
         self.boinccmd_log_file = base / 'boinccmd-commands'
 
-        self.env = dict(os.environ)
+        # A developer running this inside a Supervisor devcontainer would otherwise have the
+        # operator announce itself to the real Supervisor.
+        self.env = {key: value for key, value in os.environ.items() if not key.startswith('SUPERVISOR_')}
         self.env['PATH'] = f'{bin_dir}{os.pathsep}{self.env.get("PATH", "")}'
         self.env['BOINC_MARKER_FILE'] = str(self.marker_file)
         self.env['BOINC_SIGNAL_FILE'] = str(self.signal_file)
@@ -263,6 +267,47 @@ class MainTestCase(unittest.TestCase):
         # the client is launched rather than after.
         self.assertFalse(self.marker_file.exists())
         self.assertEqual(self.boinccmd_commands(), [])
+
+    def test_home_assistant_is_allowed_and_the_client_announced(self):
+        self.write_options({'gui_rpc_password': 'secret', 'remote_hosts': ['192.168.1.10']})
+        socket_path = str(self.data_dir.parent / 'supervisor.sock')
+
+        with FakeSupervisor(socket_path) as supervisor:
+            self.start_operator('--exit-immediately', env={'SUPERVISOR_SOCKET': socket_path})
+            self.proc.wait(timeout=10)
+
+        self.assertEqual(self.proc.returncode, 0, self.log_contents())
+        self.assertEqual((self.data_dir / 'remote_hosts.cfg').read_text(), '192.168.1.10\nhomeassistant\n')
+        self.assertEqual(supervisor.discovery_bodies, [{
+            'service': 'boinc',
+            'config': {'host': 'abcd1234-boinc', 'port': 31416, 'password': 'secret'},
+        }])
+        self.assertNotIn('secret', self.log_contents())
+
+    def test_an_empty_password_keeps_home_assistant_out(self):
+        self.write_options({'gui_rpc_password': ''})
+        socket_path = str(self.data_dir.parent / 'supervisor.sock')
+
+        with FakeSupervisor(socket_path) as supervisor:
+            self.start_operator('--exit-immediately', env={'SUPERVISOR_SOCKET': socket_path})
+            self.proc.wait(timeout=10)
+
+        self.assertEqual(self.proc.returncode, 0, self.log_contents())
+        self.assertEqual((self.data_dir / 'remote_hosts.cfg').read_text(), '')
+        self.assertEqual(supervisor.requests, [])
+
+    def test_a_failed_announcement_does_not_stop_the_client(self):
+        self.write_options({'gui_rpc_password': 'secret'})
+        socket_path = str(self.data_dir.parent / 'supervisor.sock')
+
+        with FakeSupervisor(socket_path, discovery_status=403):
+            self.start_operator(env={'SUPERVISOR_SOCKET': socket_path})
+            self.wait_until(lambda: 'Could not announce' in self.log_contents(), 'the failed announcement')
+
+        self.assertIsNone(self.proc.poll())
+        self.proc.send_signal(signal.SIGTERM)
+        self.proc.wait(timeout=10)
+        self.assertEqual(self.proc.returncode, 0)
 
 
 if __name__ == '__main__':

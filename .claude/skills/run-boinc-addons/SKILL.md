@@ -203,6 +203,14 @@ Gotchas.
      and gives up, leaving only `Cannot connect to the Docker daemon` followed by
      `Sending SIGTERM to docker daemon <stale pid>` in `/tmp/supervisor.log`. `up` now
      starts the container and clears that pidfile before launching `supervisor_run`.
+- **Rootless podman gets the Supervisor up but nothing it starts.** With a `docker` -> `podman`
+  shim on `PATH`, `up` boots `dockerd` and `hassio_supervisor`, once `udevadm trigger` in
+  `/etc/supervisor_scripts/common` is made non-fatal (it cannot write `/sys/.../uevent`, and under
+  `set -e` that stops `dockerd`). But Core, `audio`, `observer`, `cli` and every app then fail with
+  `open sysctl kernel.domainname file: ... permission denied`: Supervisor sets a `domainname`, and a
+  rootless user namespace cannot write UTS sysctls. Plain containers on the `hassio` network still
+  run, with Supervisor's DNS at `172.30.32.3`, which is enough for network questions. For anything
+  installed through Supervisor, use real Docker or rootful podman.
 - **An installed add-on's metadata is a snapshot.** Supervisor stores the parsed
   `config.yaml`/`translations` in `/mnt/supervisor/apps.json` at install time, so
   `ha apps info` keeps serving the old values after you edit those files — even

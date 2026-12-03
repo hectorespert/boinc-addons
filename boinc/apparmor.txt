@@ -120,6 +120,12 @@ profile boinc flags=(attach_disconnected,mediate_deleted,complain) {
   /{var/,}run/docker.sock rw,
   /root/.docker/{,**} r,
 
+  # The operator announces the client to Home Assistant through Supervisor's per-app API socket,
+  # which Supervisor 2026.11.1 and later mount read-only into every app. Connecting to a Unix socket
+  # by path needs `w` on it. Older Supervisors are reached over TCP instead, which the inet rules
+  # above already cover. Reasoned from Supervisor's source, not traced.
+  /run/supervisor/api/supervisor.sock rw,
+
   # The app's own data. Everything the client writes lands here and the trace found nothing written
   # anywhere else, which is the single most useful thing this profile asserts.
   /data/ r,

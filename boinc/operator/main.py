@@ -10,6 +10,7 @@ from time import monotonic, sleep
 from boinc import build_boinc_command
 from boinccmd import configure_boinc_projects, get_state
 from cc_config import prepare_cc_config
+from discovery import announce_to_home_assistant
 from folders import prepare_data_folders
 from global_prefs_override import link_global_prefs_override
 from gui_rpc_auth import prepare_gui_rpc_auth
@@ -57,7 +58,13 @@ prepare_data_folders(data_folder)
 
 prepare_gui_rpc_auth(data_folder, options.get('gui_rpc_password'))
 
-prepare_remote_hosts(data_folder, options.get('remote_hosts'))
+# An explicitly empty password is the one case where Home Assistant is not let in: anything else on
+# the host network arrives from the same address, and nothing would stand in its way.
+allow_home_assistant = options.get('gui_rpc_password') != ''
+if not allow_home_assistant:
+    logging.warning(f'The GUI RPC password is empty, so Home Assistant is not allowed to connect to this BOINC client')
+
+prepare_remote_hosts(data_folder, options.get('remote_hosts'), allow_home_assistant)
 
 link_global_prefs_override(data_folder, args.config, options)
 
@@ -153,6 +160,12 @@ if not stopping_boinc_process and boinc_process.poll() is None:
         unattached_projects = configure_projects(data_folder, options.get('projects'))
         if unattached_projects:
             logging.warning(f'These projects could not be attached and will be attempted again when the app restarts: {", ".join(unattached_projects)}')
+
+        # Last, so Home Assistant is pointed at a client that is already configured. The client
+        # answers GUI RPC by now, which the integration needs: it connects as soon as it hears, and
+        # a failure there aborts the discovery with nothing shown to the user.
+        if allow_home_assistant:
+            announce_to_home_assistant(data_folder)
 
 if args.exit_immediately:
     logging.warning(f'Exiting immediately after BOINC client is started')

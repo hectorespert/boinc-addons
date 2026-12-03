@@ -1,5 +1,5 @@
 name: BOINC
-version: "3.14.0"
+version: "3.15.0"
 slug: boinc
 description: Downloads scientific computing jobs and runs them
 url: "https://github.com/hectorespert/boinc-addons/tree/main/boinc"
@@ -14,6 +14,11 @@ arch:
 init: false
 ports:
   31416/tcp: null
+# The service is the domain of the integration Home Assistant opens a config flow for, and Supervisor
+# answers 403 to an announcement for a service that is not listed here. Posting it needs no
+# `hassio_api`: `/discovery` and `/addons/self/info` are in Supervisor's token-only bypass list.
+discovery:
+  - boinc
 video: true
 host_pid: true
 host_uts: true

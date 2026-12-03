@@ -327,7 +327,30 @@ of cost.
 
 ### `boinc` operator
 
-None open. The `projects:` list shipped in 3.10.0 — see Resolved.
+- [ ] **Verify Supervisor discovery (3.15.0) end to end on a real Supervisor.** The network half is
+  measured; the Supervisor half is only tested against a fake Supervisor on a Unix socket.
+  - **Measured 2026-12-02, in the devcontainer's `hassio` network** (rootless podman, where Core and
+    apps cannot start — see the podman gotcha in `SKILL.md` — so the image ran as a plain container
+    on that network with Supervisor's DNS): `homeassistant` resolves to `172.30.32.1`; the client
+    resolved it at startup and listened on `0.0.0.0:31416`; the route from the host netns, where
+    Core lives, is `172.30.33.0 dev hassio src 172.30.32.1`; `boinccmd` from a `--network host`
+    container got `get_host_info`, one on `hassio` got `non-allowed address 172.30.33.1`; and with
+    the entry left out (empty password) the host-netns request was logged as `non-allowed address
+    172.30.32.1`. So the address is settled; what was not observed is Core itself connecting.
+  - **Still a claim:** the `/addons/self/info` + `/discovery` exchange against a real Supervisor,
+    over the Unix socket (`SUPERVISOR_SOCKET`, 2026.11.1+) and the TCP fallback, with no
+    `hassio_api`; `ha-boinc`'s `async_step_hassio` receiving it; and the AppArmor rule for
+    `/run/supervisor/api/supervisor.sock`. Needs `supervisor.sh` on real Docker or rootful podman.
+  - **A DNS hiccup at startup** would shut Core out until the next restart: the client resolves
+    `remote_hosts.cfg` once and logs `Can't resolve hostname in remote_hosts.cfg`. Not seen; the IP
+    would avoid it at the cost of hard-coding Supervisor's subnet.
+- **What 3.15.0 widened, for the record.** Any `remote_hosts.cfg` entry makes the client bind
+  `INADDR_ANY` instead of loopback (`client/gui_rpc_server.cpp`), so every install with a password
+  now listens on its `hassio` address. Only `172.30.32.1` is let past the address check, but so is
+  everything else that arrives from it: host-network apps and host processes, and LAN clients too if
+  the user publishes 31416 and Docker's userland proxy rewrites the source. The password is what
+  stands between those and the client, which is why an explicitly empty one keeps `homeassistant`
+  out of the file and sends no announcement. Chosen by the maintainer over an opt-in option.
 
 ## Housekeeping
 
@@ -386,8 +409,9 @@ None open. The `projects:` list shipped in 3.10.0 — see Resolved.
     `api_bypass` and returns `machine` (`raspberrypi4-64`, `green`, `generic-x86-64`).
     `/os/info`'s `board` needs `hassio_api: true` at the `default` role, which leaves the rating
     alone. Either way it needs our own name table and says nothing useful on a PC, so it is a
-    fallback behind DMI / device tree, not a replacement. Unverified: that `SUPERVISOR_TOKEN` reaches
-    an app that does not declare `hassio_api`.
+    fallback behind DMI / device tree, not a replacement. `SUPERVISOR_TOKEN` reaches an app whether or not it
+    declares `hassio_api` — it is gated only on `supervisor_api_tcp`, default true
+    (`supervisor/docker/app.py`, read 2026-12-02); `boinc` 3.15.0 relies on that for discovery.
   - **The design, if it comes back:** prepend it to the existing processor line rather than add a
     line (`Mac14,6 · Apple M2 Pro · 12 cores`); omit it when absent, blank, or equal to the
     machine's configured name; show it verbatim, no identifier table; each part an `inline-block`
@@ -523,6 +547,10 @@ None open. The `projects:` list shipped in 3.10.0 — see Resolved.
   `watchdog: "tcp://[HOST]:[PORT:31416]"` would therefore fail permanently and, with the Watchdog
   toggle on, restart the add-on repeatedly. `config.yaml` is static and cannot depend on an option,
   so there is no way to declare it conditionally.
+  **Partly changed by 3.15.0:** `homeassistant` is now always in `remote_hosts.cfg`, so the client
+  listens on its container address and a bare connect from Supervisor would complete. It still fails
+  for a user who sets an empty password, which keeps that entry out, and the "hung but alive" point
+  below still applies, so the decision stands.
   Also worth separating, because the original write-up conflated them: **the container watchdog
   already covers a dead client** — `watchdog_container` (`supervisor/apps/app.py:1844-1858`) reacts
   to `FAILED`/`STOPPED`/`UNHEALTHY` with no `watchdog:` key at all, and since 3.8.0 a client that
