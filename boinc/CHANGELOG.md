@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.16.0
+
+Update base from Debian 13.7 to Debian 13.8
+
 ## 3.15.0
 
 Home Assistant can now find this app on its own: with the [BOINC](https://github.com/hectorespert/ha-boinc) integration 0.3.0 or later installed, it appears under **Settings → Devices & services → Discovered**, with nothing to copy from the Info page. Home Assistant is always allowed to connect, so turning on `allow_remote_gui_rpc` or adding it to `remote_hosts` is no longer needed for it. Setting the GUI RPC password to empty switches both of these off
