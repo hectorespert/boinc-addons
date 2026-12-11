@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+Updates the library BOINC UI uses to talk to your machines to its latest version, which fixes two requests to the same machine at the same moment both failing. BOINC UI never sends requests that way, so nothing changes in how the app works or in what you need to configure
+
 ## 1.5.0
 
 Each machine now names the graphics cards BOINC can compute on, under the processor; a card you know is there but that does not appear is one BOINC cannot see. Each running task now says how much computing it still needs, under its due date, as BOINC estimates it. Project names with accents or other non-English letters also show as your machines send them, instead of garbled: "Biología" no longer appears as "BiologÃ­a"
