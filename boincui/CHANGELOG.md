@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+Update base from Debian 13.7 to Debian 13.8
+
 ## 1.5.1
 
 Updates the library BOINC UI uses to talk to your machines to its latest version, which fixes two requests to the same machine at the same moment both failing. BOINC UI never sends requests that way, so nothing changes in how the app works or in what you need to configure

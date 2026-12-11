@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0
+
+Update base from Debian 13.7 to Debian 13.8
+
 ## 2.6.0
 
 Update base from Debian 13.6 to Debian 13.7
