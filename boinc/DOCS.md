@@ -4,6 +4,10 @@
 
 The BOINC app, running on your Home Assistant, downloads scientific computing jobs and runs them invisibly in the background.
 
+To see what it is doing on your dashboards, and to pause and resume it from automations, add the
+[BOINC integration](https://github.com/hectorespert/ha-boinc) as well: see **See and control BOINC
+from Home Assistant** below.
+
 ## ⚠️ Important: Protection Mode
 
 **This app requires Protection Mode to be disabled** so it can see CPU usage across your whole
@@ -83,6 +87,52 @@ One consequence worth knowing: if you leave a project in this list but detach it
 boinctui or BOINC Manager, the app attaches it again the next time it starts, because the list still
 asks for it. Remove it from the list to remove it for good.
 
+### See and control BOINC from Home Assistant
+
+On its own, this app only computes: nothing about BOINC shows up on your dashboards or in your
+automations. The [BOINC integration](https://github.com/hectorespert/ha-boinc), made by the same
+author, adds that part. It gives this app a device in Home Assistant with:
+
+- how many tasks are running, waiting, suspended, ready to report, failed or aborted;
+- whether BOINC is paused, and why: because you are using the computer, the time of day, or a busy
+  CPU;
+- switches to suspend and resume computing, graphics card computing and network activity.
+
+With them you can put BOINC on a dashboard, keep its history, get notified when it has had nothing
+to compute for a while, or pause it from an automation, for example outside the cheap hours of your
+electricity tariff or when the house gets too warm.
+
+[![Open your Home Assistant instance and open the BOINC integration in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hectorespert&repository=ha-boinc&category=integration)
+
+1. Select the button above, or go to **Settings → Marketplace** and search for **BOINC**.
+2. Select **Install**. If Home Assistant then asks for a host and a password, close that form: this
+   app fills them in for you in the next steps.
+3. Restart this app: **Settings → Apps → BOINC → Info**, then select **Restart**.
+4. Go to **Settings → Devices & services**, find **BOINC** under **Discovered**, and select **Add**.
+
+There is nothing to copy and no password to type: this app tells Home Assistant its address and
+password every time it starts, so a **gui_rpc_password** you change later is picked up on the next
+restart. If **BOINC** does not appear under **Discovered**, check that **gui_rpc_password** is not
+set to empty, which turns this off.
+
+The integration needs Home Assistant 2026.10 or later. The Marketplace is built into Home Assistant
+from 2026.11; on 2026.10, install the integration from HACS instead, where it has the same name.
+
+The integration is optional, and this app computes the same without it. It can also watch BOINC on
+your other computers: add them from **Settings → Devices & services → Add integration → BOINC**. The
+[integration's documentation](https://github.com/hectorespert/ha-boinc#readme) explains each sensor
+and switch.
+
+Home Assistant is always allowed to connect to this app, so you do not need
+**allow_remote_gui_rpc** or a **remote_hosts** entry for it, unless the GUI RPC password is set to
+empty, which turns that off. The password is what keeps anything else out. Publishing port 31416 is
+only needed for programs running outside Home Assistant, such as BOINC Manager on another computer.
+
+Another integration, [BOINC for Home Assistant](https://github.com/SpuelMett/Boinc-Home-Assistant-Integration),
+is set up by hand instead: set a **gui_rpc_password** in this app's configuration and restart it,
+then add that integration from **Settings → Devices & services**, using the hostname shown on this
+app's **Info** page as the address and the same password.
+
 ### Remote Control (Advanced)
 
 [Remote GUI RPC](https://boinc.berkeley.edu/wiki/Controlling_BOINC_remotely) can be enabled in the app configuration and used to manage the BOINC client remotely.
@@ -92,34 +142,6 @@ There is a boinctui app available for this purpose [here](https://github.com/hec
 There is also a BOINC UI app [here](https://github.com/hectorespert/boinc-addons/tree/main/boincui),
 which shows what each machine is computing on a page inside Home Assistant and lets you start and
 stop it.
-
-### Sensors and automations (Advanced)
-
-This app computes, but it creates no sensors: BOINC's state is something you look at, not something
-you can put on a dashboard or use in an automation. If you want that, there are third-party
-integrations that provide it — sensors for the tasks a machine is running and how far along they are,
-and actions to start and stop computing — so you can show BOINC on a dashboard, keep history, or stop
-it from an automation when the house gets too warm.
-
-[BOINC](https://github.com/hectorespert/ha-boinc), from version 0.3.0, is found by Home Assistant on its own. Install it
-through HACS as a custom repository, restart this app, and it appears under **Settings → Devices &
-services → Discovered**; confirm it and you are done. There is nothing to copy and no password to
-type: this app tells Home Assistant its address and password every time it starts, so changing the
-**gui_rpc_password** later is picked up on the next restart.
-
-[BOINC for Home Assistant](https://github.com/SpuelMett/Boinc-Home-Assistant-Integration) is set up
-by hand instead: set a **gui_rpc_password** in this app's configuration and restart it, then add the
-integration from **Settings → Devices & services**, using the hostname shown on this app's **Info**
-page as the address and the same password.
-
-Either way, Home Assistant is always allowed to connect to this app, so you do not need
-**allow_remote_gui_rpc** or a **remote_hosts** entry for it — unless the GUI RPC password is set to
-empty, which turns that off. The password is what keeps anything else out.
-
-Publishing port 31416 is only needed for programs running outside Home Assistant, such as BOINC
-Manager on another computer. Home Assistant itself and the other apps reach this one without it.
-
-Neither integration is part of this app, and both are optional — nothing here depends on them.
 
 ## Configuration
 

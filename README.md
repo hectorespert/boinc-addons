@@ -30,6 +30,10 @@ This repository contains the following apps, enable them as needed:
 
 This app configures and executes the BOINC client in your Home Assistant instance, downloads scientific computing jobs and runs them invisibly in the background.
 
+To see what it is doing on your dashboards and control it from automations, add the [BOINC integration](https://github.com/hectorespert/ha-boinc) from the Marketplace: Home Assistant finds this app on its own once it is installed. It can also watch BOINC on your other computers.
+
+[![Open your Home Assistant instance and open the BOINC integration in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hectorespert&repository=ha-boinc&category=integration)
+
 ### [boinctui app](./boinctui)
 
 ![Supports aarch64 Architecture][aarch64-shield]
