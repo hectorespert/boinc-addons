@@ -7,6 +7,12 @@
 
 The BOINC app, running on your Home Assistant, downloads scientific computing jobs and runs them invisibly in the background.
 
+## See it in Home Assistant
+
+The [BOINC integration](https://github.com/hectorespert/ha-boinc) shows what this app is doing on your dashboards, with sensors for its tasks and switches to pause and resume computing from automations. Install it from the Marketplace, restart this app, and Home Assistant finds it on its own under **Settings → Devices & services → Discovered**. The app's documentation has the steps.
+
+[![Open your Home Assistant instance and open the BOINC integration in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hectorespert&repository=ha-boinc&category=integration)
+
 ## ⚠️ Important
 
 **This app requires Protection Mode to be disabled** to monitor system-wide CPU usage and automatically suspend computations when other services need resources.
