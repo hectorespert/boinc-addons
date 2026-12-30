@@ -1,1 +1,1 @@
-aioboinc==0.12.2
+aioboinc==0.12.3
